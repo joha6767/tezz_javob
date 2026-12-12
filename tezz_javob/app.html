@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tez Javob | Открыть бота в Telegram</title>
+<meta name="description" content="Напишите AI-продавцу Tez Javob в Telegram: @JavobTezz_bot">
+<meta name="theme-color" content="#044e3b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23044e3b'/%3E%3Cpath d='M5 6h14v9H9.5L5 18.5z' fill='none' stroke='%23fbcfe8' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Galada&family=Marck+Script&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+@property --bg-inner { syntax: '<color>'; inherits: true; initial-value: #0b8a78; }
+@property --bg-mid { syntax: '<color>'; inherits: true; initial-value: #044e3b; }
+@property --bg-outer { syntax: '<color>'; inherits: true; initial-value: #011411; }
+:root {
+  --bg-inner: #0b8a78; --bg-mid: #044e3b; --bg-outer: #011411; --accent: #fbcfe8; --on-accent: #011d17;
+  --muted: rgba(255, 255, 255, .74); --glass: rgba(255, 255, 255, .07); --line: rgba(255, 255, 255, .16);
+  --display: 'Galada', 'Marck Script', cursive;
+  color-scheme: dark;
+  transition: --bg-inner 1s ease, --bg-mid 1s ease, --bg-outer 1s ease;
+}
+:root[data-color="blue"] { --bg-inner: #0b4f8a; --bg-mid: #04294e; --bg-outer: #010c14; --accent: #bfe4ff; --on-accent: #031a2e; }
+:root[data-color="purple"] { --bg-inner: #6a3db0; --bg-mid: #341a69; --bg-outer: #0d0520; --accent: #e4d0ff; --on-accent: #1d0b3a; }
+:root[data-color="sunset"] { --bg-inner: #b0492f; --bg-mid: #5e1f2a; --bg-outer: #170609; --accent: #ffd0c2; --on-accent: #3a0f12; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg-outer); scroll-behavior: smooth; }
+body { background: radial-gradient(circle at 50% 45%, var(--bg-inner) 0%, var(--bg-mid) 50%, var(--bg-outer) 100%) fixed; color: #fff; font-family: 'Inter', system-ui, sans-serif; font-size: 16px; line-height: 1.6; overflow-x: hidden; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.wrap { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+
+/* фон */
+#bubbles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.bubble { position: absolute; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.32); border-radius: 50% 50% 50% 8%; }
+@keyframes rise { 0% { transform: none; opacity: 0; } 10%, 90% { opacity: .4; } 100% { transform: translate(30px, -110vh) rotate(25deg); opacity: 0; } }
+
+/* шапка */
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 22px 8px; }
+.logo { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 1.5rem; text-decoration: none; white-space: nowrap; }
+.themes { display: flex; gap: 2px; align-items: center; padding: 4px; border-radius: 100px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 255, 255, .18); }
+.themes button { width: 28px; height: 28px; border: 0; background: transparent; border-radius: 50%; display: grid; place-items: center; cursor: pointer; }
+.themes button::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--dot); border: 2px solid transparent; transition: transform .2s; }
+.themes button[aria-pressed="true"]::before { border-color: #fff; transform: scale(1.25); }
+
+h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1; text-align: center; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 6vw, 4.4rem); }
+h2 { font-size: clamp(2.1rem, 5vw, 3.2rem); }
+.sub { text-align: center; color: var(--muted); max-width: 46ch; margin: 12px auto 0; }
+
+/* кнопка Telegram посередине, стрелки со всех сторон */
+.stage { padding-block: 20px 10px; }
+.ring { --r: min(41vw, 225px); position: relative; width: 100%; height: calc(var(--r) * 2 + 60px); display: grid; place-items: center; margin-top: 10px; }
+.tg {
+  position: relative; z-index: 2; width: calc(var(--r) * 1.22); aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; text-decoration: none;
+  background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: clamp(1rem, 2.6vw, 1.25rem); line-height: 1.2;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .4); transition: transform .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+.tg:hover { transform: scale(1.06); }
+.tg svg { width: 34%; height: auto; min-width: 52px; }
+.tg small { font-weight: 600; font-size: .78em; opacity: .8; }
+.tg::before, .tg::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); animation: pulse 2.4s ease-out infinite; pointer-events: none; }
+.tg::after { animation-delay: 1.2s; }
+@keyframes pulse { from { transform: scale(1); opacity: .7; } to { transform: scale(1.4); opacity: 0; } }
+.arrow { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; transform: rotate(var(--a)) translateX(calc(var(--r) * -1)); color: var(--accent); pointer-events: none; }
+.arrow svg { display: block; width: 100%; height: 100%; animation: nudge 1.2s ease-in-out infinite; animation-delay: calc(var(--i) * -.15s); }
+@keyframes nudge { 0%, 100% { transform: translateX(-7px); opacity: .55; } 50% { transform: translateX(7px); opacity: 1; } }
+.side { position: absolute; top: 50%; display: none; gap: 4px; margin-top: -24px; color: var(--accent); pointer-events: none; }
+.side.l { left: 0; } .side.r { right: 0; transform: scaleX(-1); }
+.side svg { width: 44px; height: 48px; animation: chase 1.5s linear infinite; opacity: .2; }
+.side svg:nth-child(2) { animation-delay: .2s; } .side svg:nth-child(3) { animation-delay: .4s; } .side svg:nth-child(4) { animation-delay: .6s; }
+@keyframes chase { 0%, 70%, 100% { opacity: .2; } 25% { opacity: 1; } }
+@media (min-width: 960px) { .side { display: flex; } }
+
+/* стрелка вниз между блоками */
+.down { display: grid; place-items: center; width: 56px; height: 56px; margin: 18px auto; border-radius: 50%; color: var(--accent); background: var(--glass); border: 1px solid var(--line); text-decoration: none; }
+.down svg { width: 26px; height: 26px; animation: drop 1.3s ease-in-out infinite; }
+@keyframes drop { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(5px); } }
+
+section { scroll-margin-top: 16px; }
+.block { padding-block: 34px 12px; }
+.steps { display: grid; max-width: 620px; margin: 24px auto 0; }
+.card { background: var(--glass); border: 1px solid var(--line); border-radius: 24px; padding: 20px 22px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.card h3 { font-size: 1.1rem; margin-bottom: 4px; }
+.card p { color: var(--muted); }
+.steps .card { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
+.num { width: 46px; height: 46px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-weight: 700; font-size: 1.15rem; }
+.steps .down { margin: 10px auto; width: 44px; height: 44px; }
+.steps .down svg { width: 20px; height: 20px; }
+.about { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-top: 24px; }
+footer { color: var(--muted); font-size: .85rem; text-align: center; border-top: 1px solid var(--line); margin-top: 34px; padding-block: 20px calc(28px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 420px) { .logo { font-size: 1.25rem; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; } .side svg { opacity: .7; } }
+</style>
+<script src="/tg.js" defer></script>
+</head>
+<body>
+<script>try { const c = localStorage.getItem('tj_color'); if (['green', 'blue', 'purple', 'sunset'].includes(c)) document.documentElement.dataset.color = c; } catch (_) {}</script>
+<div id="bubbles" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header>
+    <a class="logo" href="/" title="На главную">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12.5 7.5 10 11h3.5L11 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Tez Javob</span>
+    </a>
+    <div class="themes" id="themes" role="group" aria-label="Цвет сайта">
+      <button type="button" data-color="green" title="Зелёная тема" aria-label="Зелёная тема" style="--dot:#0fa38e"></button>
+      <button type="button" data-color="blue" title="Синяя тема" aria-label="Синяя тема" style="--dot:#2586dc"></button>
+      <button type="button" data-color="purple" title="Фиолетовая тема" aria-label="Фиолетовая тема" style="--dot:#9157e0"></button>
+      <button type="button" data-color="sunset" title="Закатная тема" aria-label="Закатная тема" style="--dot:#e0683f"></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage" id="bot">
+      <h1>Напишите нашему боту</h1>
+      <p class="sub">Нажмите на кнопку, и чат с Tez Javob откроется в Telegram.</p>
+      <div class="ring" data-ring></div>
+      <a class="down" href="#how" aria-label="Листать вниз"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a>
+    </section>
+
+    <section class="block" id="how">
+      <h2>Как это работает</h2>
+      <div class="steps">
+        <div class="card"><span class="num">1</span><div><h3>Откройте бота</h3><p>Нажмите кнопку Telegram на этой странице.</p></div></div>
+        <span class="down" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></span>
+        <div class="card"><span class="num">2</span><div><h3>Нажмите «Запустить»</h3><p>Кнопка внизу чата, в английской версии Telegram она называется Start.</p></div></div>
+        <span class="down" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></span>
+        <div class="card"><span class="num">3</span><div><h3>Задайте вопрос</h3><p>Пишите на узбекском или русском: о цене, наличии или доставке.</p></div></div>
+      </div>
+      <a class="down" href="#about" aria-label="Листать вниз"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a>
+    </section>
+
+    <section class="block" id="about">
+      <h2>О проекте</h2>
+      <div class="about">
+        <div class="card"><h3>Проблема</h3><p>Маленькие магазины Ташкента продают через Telegram. Пока владелец занят или спит, покупатели ждут ответа часами и уходят к конкурентам.</p></div>
+        <div class="card"><h3>Причина</h3><p>Продавец один, а вопросы почти всегда одинаковые: цена, размер, доставка. На каждый приходится отвечать вручную.</p></div>
+        <div class="card"><h3>Решение</h3><p>AI-продавец знает каталог магазина, отвечает покупателям и собирает заказ для владельца.</p></div>
+        <div class="card"><h3>Роль ИИ</h3><p>Искусственный интеллект понимает вопрос на узбекском или русском и находит ответ в каталоге. Если ответа нет, уточняет у владельца.</p></div>
+      </div>
+      <a class="down" href="#start" aria-label="Листать вниз"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a>
+    </section>
+
+    <section class="block" id="start">
+      <h2>Готовы попробовать?</h2>
+      <div class="ring" data-ring></div>
+    </section>
+  </main>
+
+  <footer>Команда Tez Javob · AI City Challenge 2026, направление «Бизнес» · Telegram: <a href="https://t.me/JavobTezz_bot" target="_blank" rel="noopener">@JavobTezz_bot</a></footer>
+</div>
+
+<script>
+(() => {
+  const BOT = 'https://t.me/JavobTezz_bot';
+  const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"/></svg>';
+  const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l8 8-8 8"/></svg>';
+  document.querySelectorAll('[data-ring]').forEach(ring => {
+    const arrows = Array.from({ length: 8 }, (_, i) => `<span class="arrow" aria-hidden="true" style="--a:${i * 45}deg;--i:${i}">${ARROW}</span>`).join('');
+    ring.innerHTML = `<span class="side l" aria-hidden="true">${CHEV.repeat(4)}</span><span class="side r" aria-hidden="true">${CHEV.repeat(4)}</span>${arrows}
+      <a class="tg" href="${BOT}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 3.5 2.8 10.9l6.1 2.3 2.4 7 3.4-4.2 4.6 3.4z"/><path d="M21.5 3.5 8.9 13.2"/></svg>
+        <span>Открыть в<br>Telegram</span><small>@JavobTezz_bot</small>
+      </a>`;
+  });
+
+  const dots = Array.from(document.querySelectorAll('#themes button'));
+  const mark = () => dots.forEach(d => d.setAttribute('aria-pressed', String(d.dataset.color === (document.documentElement.dataset.color || 'green'))));
+  dots.forEach(d => d.addEventListener('click', () => {
+    document.documentElement.dataset.color = d.dataset.color;
+    try { localStorage.setItem('tj_color', d.dataset.color); } catch (_) {}
+    mark();
+  }));
+  mark();
+
+  const box = document.getElementById('bubbles');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => {
+    if (document.hidden) return;
+    const b = document.createElement('div'), w = Math.random() * 26 + 14, t = Math.random() * 6 + 4;
+    b.className = 'bubble';
+    b.style.cssText = `width:${w}px;height:${w * .75}px;left:${Math.random() * 100}%;bottom:-50px;opacity:0;animation:rise ${t}s linear forwards`;
+    box.append(b); setTimeout(() => b.remove(), t * 1000);
+  }, 500);
+})();
+</script>
+</body>
+</html>

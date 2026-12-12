@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tez Javob | AI-продавец для малого бизнеса</title>
+<meta name="description" content="Tez Javob отвечает покупателям Telegram- и Instagram-магазинов за 5 секунд, днём и ночью, на узбекском и русском, и сам принимает заказы.">
+<meta name="theme-color" content="#044e3b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23044e3b'/%3E%3Cpath d='M5 6h14v9H9.5L5 18.5z' fill='none' stroke='%23fbcfe8' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;700&family=Galada&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<style>
+:root {
+    --text-color: #ffffff;
+    --muted-color: rgba(255, 255, 255, 0.7);
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --accent: #fbcfe8;
+    --on-accent: #011d17;
+    --font-main: 'Inter', system-ui, sans-serif;
+    --font-heading: 'Galada', 'Segoe Script', cursive;
+    --bg-inner: #0b8a78;
+    --bg-mid: #044e3b;
+    --bg-outer: #011411;
+    --phone-h: min(600px, 70vh);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { background: #011411; }
+body {
+    background: radial-gradient(circle at center, var(--bg-inner) 0%, var(--bg-mid) 50%, var(--bg-outer) 100%);
+    color: var(--text-color);
+    font-family: var(--font-main);
+    overflow: hidden;
+    height: 100vh;
+    transition: background 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* 1. Rising chat bubbles */
+#bubbles-container { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.chat-bubble {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50% 50% 50% 8%;
+    pointer-events: none;
+}
+@keyframes floatUpImg {
+    0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.4; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(-110vh) translateX(30px) rotate(25deg); opacity: 0; }
+}
+
+/* 2. Header */
+.header { display: flex; justify-content: space-between; align-items: center; padding: 2rem 4%; position: fixed; top: 0; width: 100%; z-index: 120; }
+.logo { display: flex; align-items: center; gap: .5rem; font-weight: 700; font-size: 1.35rem; font-family: var(--font-heading); text-decoration: none; }
+.nav.glass {
+    display: flex; gap: .5rem; padding: .4rem; border-radius: 100px;
+    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .2);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, .1), inset 0 0 0 1px rgba(255, 255, 255, .1);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+}
+.nav-item { font-family: 'Manrope', sans-serif; color: var(--muted-color); text-decoration: none; font-size: .85rem; font-weight: 500; padding: .5rem 1.2rem; border-radius: 100px; transition: all .3s ease; }
+.nav-item:hover, .nav-item.active { background: var(--accent); color: var(--on-accent); }
+.contact-btn { background: rgba(0, 0, 0, .5); color: #fff; border: none; padding: .9rem 2rem; border-radius: 100px; font-weight: 600; font-size: .85rem; cursor: pointer; transition: all .3s ease; text-decoration: none; }
+.contact-btn:hover { background: rgba(0, 0, 0, .7); transform: translateY(-2px); }
+
+.header-right { display: flex; align-items: center; gap: 12px; }
+.themes { display: flex; gap: 2px; align-items: center; padding: 4px; border-radius: 100px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 255, 255, .18); }
+.themes button { width: 28px; height: 28px; padding: 0; border: 0; background: transparent; border-radius: 50%; display: grid; place-items: center; cursor: pointer; }
+.themes button::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--dot); border: 2px solid transparent; transition: transform .2s, border-color .2s; }
+.themes button:hover::before { transform: scale(1.15); }
+.themes button[aria-pressed="true"]::before { border-color: #fff; transform: scale(1.25); }
+
+/* 3. Hero */
+.hero { height: 100vh; display: flex; align-items: center; justify-content: center; padding: 5rem 4% 0; }
+.hero-content { display: flex; justify-content: space-between; align-items: stretch; width: 100%; height: 100%; position: relative; }
+.main-title, .side-title { font-family: var(--font-heading); font-size: clamp(5rem, 10vw, 12rem); line-height: .8; font-weight: 400; white-space: nowrap; color: #fff; }
+
+/* 3a. Left */
+.hero-left { display: flex; flex-direction: column; height: 100%; padding: 6rem 0; gap: 2rem; z-index: 100; position: relative; }
+.description { color: var(--muted-color); font-size: 1.1rem; line-height: 1.6; max-width: 400px; }
+.primary-btn { display: flex; align-items: center; gap: 1.5rem; background: rgba(0, 0, 0, .5); color: #fff; border: none; padding: .4rem .4rem .4rem 1.5rem; border-radius: 100px; font-weight: 700; cursor: pointer; width: fit-content; transition: all .3s ease; text-decoration: none; }
+.primary-btn:hover { background: rgba(0, 0, 0, .7); transform: translateY(-3px); }
+.plus-icon { background: var(--accent); color: var(--on-accent); width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 1.2rem; font-weight: 900; line-height: 1; }
+.award-badge { display: flex; align-items: center; gap: 1rem; margin-top: auto; }
+.award-icon { width: 48px; height: 48px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+.award-text { display: flex; flex-direction: column; }
+.award-title { font-size: .7rem; letter-spacing: .1em; color: var(--muted-color); }
+.award-subtitle { font-size: .85rem; font-weight: 600; }
+
+/* 3b. Center phone */
+.hero-center {
+    position: absolute; inset: 0; display: flex; justify-content: center; align-items: center;
+    z-index: 1; pointer-events: none; opacity: 0;
+    animation: fadeIn 1.5s ease-out .3s forwards, float 6s ease-in-out infinite;
+    background: radial-gradient(circle at center, rgba(16, 185, 129, .1) 0%, transparent 70%);
+}
+@keyframes fadeIn { to { opacity: 1; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+.phone-wrap { perspective: 1200px; }
+.phone {
+    position: relative; height: var(--phone-h); aspect-ratio: 1 / 2;
+    transform-style: preserve-3d; transform: rotateZ(12deg);
+    will-change: transform;
+}
+.face {
+    position: absolute; inset: 0; border-radius: calc(var(--phone-h) * .08);
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border: calc(var(--phone-h) * .017) solid #1c1f26;
+    box-shadow: 0 40px 80px rgba(0, 0, 0, .55), inset 0 0 0 2px rgba(255, 255, 255, .06);
+    overflow: hidden;
+}
+.face.front { background: #0d1117; display: flex; flex-direction: column; transform: translateZ(6px); }
+.face.back {
+    transform: rotateY(180deg) translateZ(6px);
+    background: linear-gradient(150deg, #2a2f3a, #14171d 60%);
+    display: grid; place-items: center;
+}
+.edge { position: absolute; inset: 2px; border-radius: calc(var(--phone-h) * .08); background: #23262e; transform: translateZ(0); }
+.edge.e2 { transform: translateZ(3px); background: #2b2f38; }
+.edge.e3 { transform: translateZ(-3px); background: #2b2f38; }
+.back-logo { display: grid; gap: 10px; justify-items: center; color: var(--accent); font-family: var(--font-heading); font-size: calc(var(--phone-h) * .06); }
+.back-logo svg { width: calc(var(--phone-h) * .12); height: auto; }
+.camera { position: absolute; top: 5%; left: 8%; width: 26%; aspect-ratio: 1; border-radius: 28%; background: #0c0e12; box-shadow: inset 0 0 0 2px #333a46; }
+.notch { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 30%; height: 3.8%; background: #000; border-radius: 0 0 14px 14px; z-index: 2; }
+
+.tg-top { display: flex; align-items: center; gap: 10px; padding: 11% 14px 10px; background: #17212b; border-bottom: 1px solid #0b1015; }
+.tg-ava { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-weight: 700; flex: none; }
+.tg-top b { display: block; font-size: .9rem; }
+.tg-top small { color: #5fd38a; font-size: .72rem; }
+.tg-chat {
+    flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 8px; justify-content: flex-end; overflow: hidden;
+    background: #0e1621 radial-gradient(circle at 20% 20%, rgba(255,255,255,.03) 0 2px, transparent 3px) 0 0 / 22px 22px;
+}
+.m { max-width: 82%; padding: 7px 11px 5px; font-size: .78rem; line-height: 1.35; border-radius: 14px; overflow-wrap: anywhere; }
+.m.c { align-self: flex-end; background: #2b5278; border-bottom-right-radius: 4px; }
+.m.b { align-self: flex-start; background: #182533; border-bottom-left-radius: 4px; }
+.m time { display: block; text-align: right; font-size: .6rem; color: rgba(255, 255, 255, .5); margin-top: 2px; }
+.m .ok { display: inline-block; margin-top: 6px; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: .66rem; padding: 3px 8px; border-radius: 99px; }
+.typing { display: flex; gap: 4px; padding: 10px 12px; }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .6); animation: dot 1s infinite; }
+.typing i:nth-child(2) { animation-delay: .15s; }
+.typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 0%, 100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+.tg-input { display: flex; gap: 8px; align-items: center; padding: 10px 12px 7%; background: #17212b; }
+.tg-input span { flex: 1; color: rgba(255, 255, 255, .4); font-size: .78rem; padding: 8px 12px; border-radius: 99px; background: #0e1621; }
+.tg-input b { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: .8rem; }
+
+/* 3c. Tokens */
+.tokens-fg, .tokens-bg { position: absolute; inset: 0; pointer-events: none; transition: transform .1s ease-out; }
+.tokens-fg { z-index: 110; }
+.tokens-bg { z-index: 0; }
+.token {
+    position: absolute; border-radius: 50%;
+    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .25);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    display: grid; place-items: center;
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, .3));
+    will-change: transform;
+}
+.token span { line-height: 1; }
+.t1 { top: 25%; left: 30%; width: 120px; height: 120px; }
+.t2 { top: 60%; left: 42%; width: 70px; height: 70px; }
+.t3 { top: 30%; left: 62%; width: 130px; height: 130px; }
+.t4 { top: 15%; left: 48%; width: 80px; height: 80px; }
+.t5 { top: 75%; left: 20%; width: 90px; height: 90px; }
+.t6 { top: 45%; left: 75%; width: 110px; height: 110px; }
+.t7 { top: 15%; left: 40%; width: 60px; height: 60px; opacity: .7; }
+.t8 { top: 50%; left: 55%; width: 55px; height: 55px; opacity: .6; }
+.t9 { top: 80%; left: 35%; width: 58px; height: 58px; opacity: .7; }
+
+/* 3d. Right */
+.hero-right { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; text-align: right; height: 100%; padding: 6rem 0; z-index: 100; width: 450px; pointer-events: none; position: relative; }
+.product-carousel { display: flex; flex-direction: column; gap: 1.5rem; align-items: flex-end; pointer-events: auto; }
+.carousel-cards { display: flex; gap: 1rem; }
+.card {
+    background: var(--glass-bg); border: 1px solid var(--glass-border); padding: 5rem 1rem 1rem; border-radius: 28px;
+    display: flex; flex-direction: column; align-items: center; gap: 1.5rem; cursor: pointer; width: 135px; position: relative;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); text-align: center; color: #fff; font: inherit;
+    transition: all .4s cubic-bezier(.175, .885, .32, 1.275);
+}
+.card:hover { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .4); }
+.card.active { border-color: var(--accent); }
+.mini {
+    margin-top: -8rem; width: 64px; height: 124px; border-radius: 14px; background: #0d1117; border: 4px solid #1c1f26;
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 5px; padding: 8px 6px; position: relative;
+    filter: drop-shadow(0 20px 35px rgba(0, 0, 0, .5)); transform: rotate(8deg);
+    transition: transform .5s cubic-bezier(.34, 1.56, .64, 1); will-change: transform;
+}
+.card:hover .mini { transform: translateY(-30px) rotate(-12deg) scale(1.15); }
+.mini i { display: block; height: 9px; border-radius: 5px; background: #182533; width: 70%; }
+.mini i.c { align-self: flex-end; background: #2b5278; width: 55%; }
+.mini em { position: absolute; top: -20px; right: -18px; font-size: 2.2rem; font-style: normal; }
+.card[data-shop="gul"] .mini { filter: drop-shadow(0 20px 35px rgba(0, 0, 0, .5)) brightness(.85); }
+.card-info { display: flex; flex-direction: column; font-size: .7rem; width: 100%; }
+.card-info span:first-child { font-weight: 600; }
+.card-info span:last-child { color: var(--muted-color); }
+.carousel-nav { display: flex; gap: 1rem; }
+.nav-arrow { background: var(--glass-bg); border: 1px solid var(--glass-border); color: #fff; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .3s; }
+.nav-arrow:hover { background: rgba(255, 255, 255, .1); }
+.side-title { align-self: flex-end; text-align: right; }
+
+/* Responsive */
+@media (max-width: 1200px) {
+    body { overflow-x: hidden; overflow-y: auto; height: auto; min-height: 100vh; }
+    .hero { height: auto; min-height: 100vh; padding: 6.5rem 4% 2rem; }
+    .hero-content { flex-direction: column; align-items: center; gap: 2.5rem; }
+    .hero-left { height: auto; padding: 0; gap: 1.2rem; align-items: center; text-align: center; }
+    .hero-center { position: relative; inset: auto; order: 1; }
+    .hero-right { order: 2; height: auto; width: auto; max-width: 100%; padding: 0; gap: 2rem; align-items: center; text-align: center; }
+    .product-carousel { align-items: center; padding-top: 5rem; }
+    .side-title { align-self: center; text-align: center; }
+    .main-title, .side-title { font-size: clamp(3.2rem, 9vw, 5rem); }
+    .description br { display: none; }
+    .award-badge { margin-top: 0; }
+    :root { --phone-h: min(520px, 62vh); }
+}
+@media (max-width: 900px) {
+    .header { padding: 1.2rem 4%; }
+    .nav.glass { display: none; }
+    .logo { white-space: nowrap; }
+    .contact-btn { padding: .7rem 1.4rem; }
+    .header-right { gap: 8px; }
+    .award-badge { display: none; }
+    .t1, .t3, .t6 { width: 80px; height: 80px; }
+    .tokens-fg { opacity: .8; }
+}
+@media (max-width: 480px) {
+    .header { padding: 1rem 4%; }
+    .logo { font-size: 1.1rem; }
+    .logo svg { width: 24px; height: 24px; }
+    .contact-btn { padding: .6rem .9rem; font-size: .78rem; }
+    .themes button { width: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero-center { animation: fadeIn .3s forwards; }
+    .typing i { animation: none; }
+}
+</style>
+<script src="/tg.js" defer></script>
+</head>
+<body>
+
+<div id="bubbles-container"></div>
+
+<header class="header">
+    <a class="logo" href="/">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 5h16v11H9l-5 4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M12.5 7.5 10 11h3.5L11 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Tez Javob</span>
+    </a>
+    <nav class="nav glass" aria-label="Разделы">
+        <a href="/" class="nav-item active">Главная</a>
+        <a href="app.html#about" class="nav-item">О проекте</a>
+        <a href="app.html#how" class="nav-item">Как работает</a>
+        <a href="app.html" class="nav-item">Telegram-бот</a>
+    </nav>
+    <div class="header-right">
+    <div class="themes" id="themes" role="group" aria-label="Цвет сайта">
+        <button type="button" data-color="green" title="Зелёная тема" aria-label="Зелёная тема" style="--dot:#0fa38e"></button>
+        <button type="button" data-color="blue" title="Синяя тема" aria-label="Синяя тема" style="--dot:#2586dc"></button>
+        <button type="button" data-color="purple" title="Фиолетовая тема" aria-label="Фиолетовая тема" style="--dot:#9157e0"></button>
+        <button type="button" data-color="sunset" title="Закатная тема" aria-label="Закатная тема" style="--dot:#e0683f"></button>
+    </div>
+    <a class="contact-btn" href="app.html">Попробовать</a>
+    </div>
+</header>
+
+<main class="hero">
+    <div class="hero-content">
+
+        <div class="tokens-bg" aria-hidden="true">
+            <div class="token t7" data-icons="⚡|⚡"><span>⚡</span></div>
+            <div class="token t8" data-icons="📦|📦"><span>📦</span></div>
+            <div class="token t9" data-icons="✅|✅"><span>✅</span></div>
+        </div>
+
+        <div class="hero-left">
+            <h1 class="main-title">Tez<br>Javob</h1>
+            <p class="description">
+                AI-продавец для вашего Telegram-магазина. <br>
+                Отвечает покупателям за 5 секунд — <br>
+                днём и ночью, на узбекском и русском.
+            </p>
+            <a class="primary-btn" href="app.html">
+                Попробовать
+                <span class="plus-icon" aria-hidden="true">→</span>
+            </a>
+            <div class="award-badge">
+                <div class="award-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M5 12.5 10 17 19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="award-text">
+                    <span class="award-title">AI CITY CHALLENGE 2026</span>
+                    <span class="award-subtitle">НАПРАВЛЕНИЕ «БИЗНЕС» · ТАШКЕНТ</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-center">
+            <div class="phone-wrap" id="phone-wrap">
+                <div class="phone" id="phone" role="img" aria-label="Телефон с Telegram-чатом: AI-продавец отвечает покупателю">
+                    <div class="edge e3"></div>
+                    <div class="edge"></div>
+                    <div class="edge e2"></div>
+                    <div class="face back">
+                        <div class="camera"></div>
+                        <div class="back-logo">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v11H9l-5 4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12.5 7.5 10 11h3.5L11 14.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <span>Tez Javob</span>
+                        </div>
+                    </div>
+                    <div class="face front">
+                        <div class="notch"></div>
+                        <div class="tg-top">
+                            <div class="tg-ava" id="shop-ava">S</div>
+                            <div><b id="shop-name">Shirin Tort</b><small>● онлайн · отвечает AI</small></div>
+                        </div>
+                        <div class="tg-chat" id="chat"></div>
+                        <div class="tg-input"><span>Xabar yozing…</span><b>➤</b></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tokens-fg" aria-hidden="true">
+            <div class="token t1" data-icons="🎂|🌹"><span>🎂</span></div>
+            <div class="token t2" data-icons="💬|💬"><span>💬</span></div>
+            <div class="token t3" data-icons="🧁|💐"><span>🧁</span></div>
+            <div class="token t4" data-icons="🍰|🌷"><span>🍰</span></div>
+            <div class="token t5" data-icons="💰|💰"><span>💰</span></div>
+            <div class="token t6" data-icons="🍪|🌸"><span>🍪</span></div>
+        </div>
+
+        <div class="hero-right">
+            <div class="product-carousel">
+                <div class="carousel-cards">
+                    <button class="card active" type="button" data-shop="tort" aria-pressed="true">
+                        <div class="mini"><em>🎂</em><i></i><i class="c"></i><i></i></div>
+                        <div class="card-info"><span>Shirin Tort</span><span>Торты · Чиланзар</span></div>
+                    </button>
+                    <button class="card" type="button" data-shop="gul" aria-pressed="false">
+                        <div class="mini"><em>🌹</em><i></i><i class="c"></i><i></i></div>
+                        <div class="card-info"><span>Gul Do'kon</span><span>Цветы · Юнусабад</span></div>
+                    </button>
+                </div>
+                <div class="carousel-nav">
+                    <button class="nav-arrow" type="button" data-dir="-1" aria-label="Предыдущий магазин">←</button>
+                    <button class="nav-arrow" type="button" data-dir="1" aria-label="Следующий магазин">→</button>
+                </div>
+            </div>
+            <h2 class="side-title">Doim<br>Onlayn</h2>
+        </div>
+
+    </div>
+</main>
+
+<script>
+(() => {
+    const phone = document.getElementById('phone');
+    const phoneWrap = document.getElementById('phone-wrap');
+    const chat = document.getElementById('chat');
+    const shopName = document.getElementById('shop-name');
+    const shopAva = document.getElementById('shop-ava');
+    const tokensFG = document.querySelector('.tokens-fg');
+    const tokensBG = document.querySelector('.tokens-bg');
+    const allTokens = document.querySelectorAll('.token');
+    const cards = Array.from(document.querySelectorAll('.card'));
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const SHOPS = {
+        tort: {
+            name: 'Shirin Tort', ava: 'S', icon: 0, color: 'green',
+            script: [
+                ['c', 'Assalomu alaykum! Medovik narxi qancha?', '23:47'],
+                ['b', "Va alaykum assalom! Medovik 1 kg — 120 000 so'm. 10 kishiga 1,5 kg yetadi 🍰", '23:47'],
+                ['c', 'Shanba kuniga buyurtma beraman', '23:48'],
+                ['b', 'Ajoyib! Manzil va telefon raqamingizni yozing 😊', '23:48', true],
+            ],
+        },
+        gul: {
+            name: "Gul Do'kon", ava: 'G', icon: 1, color: 'blue',
+            script: [
+                ['c', 'Здравствуйте! Есть букет из 25 роз?', '01:12'],
+                ['b', 'Здравствуйте! Да, 25 красных роз — 450 000 сум, доставка по Ташкенту 30 000 сум 🌹', '01:12'],
+                ['c', 'Отлично, на завтра к 10:00', '01:13'],
+                ['b', 'Принято! Напишите адрес и номер телефона 😊', '01:13', true],
+            ],
+        },
+    };
+    /* ---------- 4 цветовые темы ---------- */
+    const THEMES = {
+        green:  { inner: '#0b8a78', mid: '#044e3b', outer: '#011411', accent: '#fbcfe8', on: '#011d17' },
+        blue:   { inner: '#0b4f8a', mid: '#04294e', outer: '#010c14', accent: '#bfe4ff', on: '#031a2e' },
+        purple: { inner: '#6a3db0', mid: '#341a69', outer: '#0d0520', accent: '#e4d0ff', on: '#1d0b3a' },
+        sunset: { inner: '#b0492f', mid: '#5e1f2a', outer: '#170609', accent: '#ffd0c2', on: '#3a0f12' },
+    };
+    const dots = Array.from(document.querySelectorAll('#themes button'));
+    let picked = null; // тема, которую выбрал сам посетитель
+    try { picked = localStorage.getItem('tj_color'); } catch (_) {}
+    if (!THEMES[picked]) picked = null;
+    function applyTheme(key, animate) {
+        const T = THEMES[key], body = document.body;
+        const vars = { '--bg-inner': T.inner, '--bg-mid': T.mid, '--bg-outer': T.outer };
+        if (animate && !reduceMotion) gsap.to(body, { ...vars, duration: 1.5, ease: 'power2.inOut', overwrite: 'auto' });
+        else Object.entries(vars).forEach(([k, v]) => body.style.setProperty(k, v));
+        body.style.setProperty('--accent', T.accent);
+        body.style.setProperty('--on-accent', T.on);
+        document.documentElement.style.background = T.outer;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = T.mid;
+        dots.forEach(d => d.setAttribute('aria-pressed', String(d.dataset.color === key)));
+    }
+    dots.forEach(d => d.addEventListener('click', () => {
+        picked = d.dataset.color;
+        try { localStorage.setItem('tj_color', picked); } catch (_) {}
+        applyTheme(picked, true);
+    }));
+    applyTheme(picked || 'green', false);
+
+    let current = 'tort';
+    let isSwitching = false;
+    let switchSpin = 0;
+
+    /* ---------- chat replay ---------- */
+    let playToken = 0;
+    const wait = (ms) => new Promise(r => setTimeout(r, ms));
+    function bubble(kind, text, time, ok) {
+        const m = document.createElement('div');
+        m.className = 'm ' + kind;
+        m.append(document.createTextNode(text));
+        if (ok) { const p = document.createElement('span'); p.className = 'ok'; p.textContent = '✓ Заказ передан владельцу'; m.append(document.createElement('br'), p); }
+        const t = document.createElement('time'); t.textContent = time; m.append(t);
+        return m;
+    }
+    async function playChat(shopKey) {
+        const my = ++playToken;
+        chat.textContent = '';
+        for (const [kind, text, time, ok] of SHOPS[shopKey].script) {
+            if (my !== playToken) return;
+            if (kind === 'b' && !reduceMotion) {
+                const ty = document.createElement('div');
+                ty.className = 'm b typing';
+                ty.innerHTML = '<i></i><i></i><i></i>';
+                chat.append(ty);
+                await wait(600);
+                if (my !== playToken) return;
+                ty.remove();
+            }
+            const m = bubble(kind, text, time, ok);
+            chat.append(m);
+            if (!reduceMotion) gsap.from(m, { y: 12, opacity: 0, duration: .35, ease: 'power2.out' });
+            await wait(reduceMotion ? 0 : 700);
+        }
+    }
+
+    /* ---------- shop switch ---------- */
+    function selectShop(key) {
+        if (isSwitching || key === current) return;
+        cards.forEach(c => { const on = c.dataset.shop === key; c.classList.toggle('active', on); c.setAttribute('aria-pressed', String(on)); });
+        switchShop(key);
+    }
+    cards.forEach(card => card.addEventListener('click', () => selectShop(card.dataset.shop)));
+    document.querySelectorAll('.nav-arrow').forEach(b => b.addEventListener('click', () => {
+        const keys = Object.keys(SHOPS);
+        const i = keys.indexOf(current);
+        selectShop(keys[(i + Number(b.dataset.dir) + keys.length) % keys.length]);
+    }));
+
+    function switchShop(key) {
+        isSwitching = true;
+        const shop = SHOPS[key];
+        const heroCenter = document.querySelector('.hero-center');
+
+        // 1. Background: магазин меняет цвет, пока посетитель не выбрал тему сам
+        if (!picked) applyTheme(shop.color, true);
+
+        // 2. Phone spin with blur, swap at the peak
+        const spin = { val: 0, blur: 0 };
+        gsap.to(spin, {
+            val: 360, blur: 15, duration: .6, ease: 'power2.in',
+            onUpdate: () => { switchSpin = spin.val; phoneWrap.style.filter = `blur(${spin.blur}px)`; },
+            onComplete: () => {
+                shopName.textContent = shop.name;
+                shopAva.textContent = shop.ava;
+                current = key;
+                playChat(key);
+                gsap.to(spin, {
+                    val: 720, blur: 0, duration: 1.5, ease: 'back.out(0.7)',
+                    onUpdate: () => { switchSpin = spin.val; phoneWrap.style.filter = `blur(${spin.blur}px)`; },
+                    onComplete: () => { switchSpin = 0; phoneWrap.style.filter = 'none'; },
+                });
+            },
+        });
+
+        // 3. Tokens implode, swap icon, explode
+        let done = 0;
+        allTokens.forEach(token => {
+            const parentRect = token.parentElement.getBoundingClientRect();
+            const bW = token.offsetWidth / 2, bH = token.offsetHeight / 2;
+            const centerX = window.innerWidth / 2 - parentRect.left - token.offsetLeft - bW;
+            const centerY = window.innerHeight / 2 - parentRect.top - token.offsetTop - bH;
+            const startAngle = parseFloat(token.dataset.angle) || 0;
+            const baseOpacity = parseFloat(getComputedStyle(token).opacity) || 1;
+            const nextBaseX = (Math.random() - .5) * 200;
+            const nextBaseY = (Math.random() - .5) * 200;
+            gsap.set(token, { rotation: startAngle, x: parseFloat(token.dataset.baseX) || 0, y: parseFloat(token.dataset.baseY) || 0 });
+            gsap.timeline()
+                .to(token, {
+                    x: centerX, y: centerY, rotation: startAngle + 45, scale: .1, opacity: 0, duration: .5, ease: 'power2.in',
+                    onComplete: () => {
+                        token.querySelector('span').textContent = token.dataset.icons.split('|')[shop.icon];
+                        heroCenter.style.zIndex = 50;
+                    },
+                })
+                .to(token, { duration: .3 })
+                .to(token, {
+                    onStart: () => { heroCenter.style.zIndex = 1; },
+                    x: nextBaseX, y: nextBaseY, rotation: startAngle + 90, scale: 1, opacity: baseOpacity, duration: .9, ease: 'back.out(1.5)',
+                    onComplete: () => {
+                        token.dataset.angle = startAngle + 90;
+                        token.dataset.baseX = nextBaseX; token.dataset.baseY = nextBaseY;
+                        token.dataset.rx = 0; token.dataset.ry = 0;
+                        gsap.set(token, { clearProps: 'opacity' });
+                        if (++done === allTokens.length) isSwitching = false;
+                    },
+                });
+        });
+    }
+
+    /* ---------- tokens: size emoji, init state ---------- */
+    allTokens.forEach(t => {
+        t.querySelector('span').style.fontSize = (t.offsetWidth * .45) + 'px';
+        t.dataset.rx = 0; t.dataset.ry = 0; t.dataset.angle = Math.random() * 360;
+        t.dataset.baseX = 0; t.dataset.baseY = 0;
+    });
+    window.addEventListener('resize', () => allTokens.forEach(t => { t.querySelector('span').style.fontSize = (t.offsetWidth * .45) + 'px'; }));
+
+    /* ---------- mouse / animation loop ---------- */
+    const mouse = { x: 0, y: 0, px: -9999, py: -9999 };
+    const cur = { x: 0, y: 0 };
+    window.addEventListener('pointermove', (e) => {
+        mouse.x = e.clientX / window.innerWidth - .5;
+        mouse.y = e.clientY / window.innerHeight - .5;
+        mouse.px = e.clientX; mouse.py = e.clientY;
+    });
+    document.addEventListener('pointerleave', () => { mouse.px = -9999; mouse.py = -9999; });
+
+    const DURS = [5, 7, 6, 8, 5.5, 6.5, 9, 11, 10];
+    function animate() {
+        const time = Date.now() * .001;
+        cur.x += (mouse.x - cur.x) * .05;
+        cur.y += (mouse.y - cur.y) * .05;
+
+        phone.style.transform = `rotateZ(12deg) rotateY(${cur.x * 30 + switchSpin}deg) rotateX(${-cur.y * 20}deg)`;
+        tokensFG.style.transform = `translate(${cur.x * 60}px, ${cur.y * 60}px)`;
+        tokensBG.style.transform = `translate(${cur.x * -30}px, ${cur.y * -30}px)`;
+
+        if (!isSwitching) {
+            allTokens.forEach((t, i) => {
+                const r = t.getBoundingClientRect();
+                const dx = mouse.px - (r.left + r.width / 2);
+                const dy = mouse.py - (r.top + r.height / 2);
+                const d = Math.sqrt(dx * dx + dy * dy) || 1;
+                let tx = 0, ty = 0, speed = 1;
+                if (d < 400) {
+                    const force = (400 - d) / 400;
+                    tx = (dx / d) * force * -80;
+                    ty = (dy / d) * force * -80;
+                    speed = 1 + force * 5;
+                }
+                let rx = parseFloat(t.dataset.rx) || 0, ry = parseFloat(t.dataset.ry) || 0;
+                let angle = parseFloat(t.dataset.angle) || 0;
+                const bx = parseFloat(t.dataset.baseX) || 0, by = parseFloat(t.dataset.baseY) || 0;
+                rx += (tx - rx) * .1; ry += (ty - ry) * .1;
+                if (!reduceMotion) angle += .2 * speed;
+                t.dataset.rx = rx; t.dataset.ry = ry; t.dataset.angle = angle;
+                const phase = (time + i * .7) * (Math.PI * 2 / DURS[i % 9]);
+                const fy = reduceMotion ? 0 : Math.sin(phase) * 15;
+                const fa = reduceMotion ? 0 : Math.cos(phase) * 6;
+                t.style.transform = `translate(${rx + bx}px, ${ry + by + fy}px) rotate(${angle + fa}deg)`;
+            });
+        }
+        requestAnimationFrame(animate);
+    }
+    animate();
+
+    /* ---------- rising chat bubbles ---------- */
+    const bubbles = document.getElementById('bubbles-container');
+    function createBubble() {
+        const b = document.createElement('div');
+        b.className = 'chat-bubble';
+        const w = Math.random() * 26 + 14;
+        b.style.width = w + 'px';
+        b.style.height = (w * .75) + 'px';
+        b.style.left = Math.random() * 100 + '%';
+        b.style.bottom = '-50px';
+        b.style.opacity = Math.random() * .4 + .2;
+        const dur = Math.random() * 6 + 4;
+        b.style.animation = `floatUpImg ${dur}s linear forwards`;
+        bubbles.appendChild(b);
+        setTimeout(() => b.remove(), dur * 1000);
+    }
+    if (!reduceMotion) setInterval(createBubble, 400);
+
+    setTimeout(() => playChat('tort'), 900);
+})();
+</script>
+</body>
+</html>
